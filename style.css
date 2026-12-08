@@ -64,13 +64,19 @@ body {
 
     position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
 
-    background-image: url('Goku (1).jpeg');
+    background-image: url('IMG_3146.jpeg');
     background-size: cover; background-position: center;
 
     z-index: -3;
 
 }
-
+@media (min-width: 768px) {
+    .main-bg {
+        background-image: url('IMG_3147.jpeg'); /* صورة اللاب العريضة */
+        background-position: center;
+    }
+}
+كده مفيش أي خطوة ناقصة وهتشتغل معاك تمام على التليفون واللاب من أول مرة.
 
 
 .bg-overlay {
