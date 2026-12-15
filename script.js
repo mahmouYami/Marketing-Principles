@@ -1274,6 +1274,18 @@
         exp: ""
     },];
 
+const essayQuestions = [
+    {
+        type: "essay",
+        q: "اكتب السؤال المقالي الأول هنا؟",
+        exp: "اكتب الإجابة النموذجية هنا..."
+    },
+    {
+        type: "essay",
+        q: "اكتب السؤال المقالي الثاني هنا؟",
+        exp: "اكتب الإجابة النموذجية هنا..."
+    }
+];
 
 
         let activeQuiz = [];
@@ -1296,7 +1308,8 @@
 
             else if (type === 'general') { activeQuiz = generalQuestions; document.getElementById('quiz-title').innerText = "بنك الكويز"; }
 
-            
+            else if (type === 'essay') { activeQuiz = essayQuestions; document.getElementById('quiz-title').innerText = "الأسئلة المقالية"; }
+
 
             currentIndex = 0; correctAnswers = 0; wrongAnswers = 0;
 
@@ -1325,65 +1338,93 @@
 
 
         function renderQuestion() {
-         if (currentIndex === 0 && activeQuiz.length > 0) {
-                activeQuiz = [...activeQuiz];
-                for (let i = activeQuiz.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [activeQuiz[i], activeQuiz[j]] = [activeQuiz[j], activeQuiz[i]];
-                }
-            }
-
+                function renderQuestion() {
             hasAnswered = false;
-
             document.getElementById('btn-next').style.display = 'none';
-
             document.getElementById('explanation-box').style.display = 'none';
-
             
-
             document.getElementById('val-correct').innerText = correctAnswers;
-
             document.getElementById('val-wrong').innerText = wrongAnswers;
-
             document.getElementById('val-remain').innerText = activeQuiz.length - currentIndex;
-
             
-
             let progress = (currentIndex / activeQuiz.length) * 100;
-
             document.getElementById('progress-bar').style.width = progress + '%';
 
-
-
             let currentQ = activeQuiz[currentIndex];
-
             if(!currentQ) return; 
-
             
-
             document.getElementById('question-text').innerText = `${currentIndex + 1}. ${currentQ.q}`;
-
             let container = document.getElementById('options-container');
-
             container.innerHTML = '';
 
+            // لو السؤال مقالي (أو مفيش فيه مصفوفة اختيارات c)
+            if (currentQ.type === 'essay' || !currentQ.c || currentQ.c.length === 0) {
+                let textarea = document.createElement('textarea');
+                textarea.id = 'essay-input';
+                textarea.className = 'essay-input';
+                textarea.placeholder = 'اكتب إجابتك هنا (أو فكّر فيها ثم اعرض الإجابة النموذجية)...';
+
+                let revealBtn = document.createElement('button');
+                revealBtn.id = 'btn-reveal-essay';
+                revealBtn.className = 'essay-reveal-btn';
+                revealBtn.innerText = 'عرض الإجابة النموذجية';
+                revealBtn.onclick = () => revealEssayAnswer();
+
+                container.appendChild(textarea);
+                container.appendChild(revealBtn);
+                return;
+            }
             
-
+            // الأسئلة العادية (اختيارات / صح وغلط) زي ما هي
             currentQ.c.forEach((choice, index) => {
-
                 let btn = document.createElement('button');
-
                 btn.className = 'option-btn';
-
                 btn.innerText = choice;
-
                 btn.onclick = () => checkAnswer(index, btn);
-
                 container.appendChild(btn);
-
             });
-
         }
+
+        function revealEssayAnswer() {
+            let currentQ = activeQuiz[currentIndex];
+            let input = document.getElementById('essay-input');
+            let revealBtn = document.getElementById('btn-reveal-essay');
+
+            if (input) input.readOnly = true;
+            if (revealBtn) revealBtn.style.display = 'none';
+
+            let formattedExp = (currentQ.exp || '').replace(/\n/g, '<br>');
+            let expBox = document.getElementById('explanation-box');
+            expBox.innerHTML = `
+                <div><strong>الإجابة النموذجية:</strong><br>${formattedExp}</div>
+                <div class="essay-grade-row">
+                    <button type="button" class="essay-grade-btn grade-pass" onclick="gradeEssay(true, this)">إجابتي صح ✓</button>
+                    <button type="button" class="essay-grade-btn grade-fail" onclick="gradeEssay(false, this)">محتاج أراجعها ✗</button>
+                </div>
+            `;
+            expBox.style.display = 'block';
+        }
+
+        function gradeEssay(isCorrect, clickedBtn) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+
+            let buttons = document.querySelectorAll('.essay-grade-btn');
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                clickedBtn.classList.add('selected-pass');
+                correctAnswers++;
+            } else {
+                clickedBtn.classList.add('selected-fail');
+                wrongAnswers++;
+            }
+
+            document.getElementById('val-correct').innerText = correctAnswers;
+            document.getElementById('val-wrong').innerText = wrongAnswers;
+            document.getElementById('btn-next').style.display = 'block';
+        }
+
 
 
 
