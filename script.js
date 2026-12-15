@@ -1338,7 +1338,7 @@ const essayQuestions = [
 
 
         function renderQuestion() {
-                function renderQuestion() {
+                
             hasAnswered = false;
             document.getElementById('btn-next').style.display = 'none';
             document.getElementById('explanation-box').style.display = 'none';
