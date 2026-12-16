@@ -2762,7 +2762,7 @@ const essayQuestions = [
     {
         type: "essay",
         q: "من خلال دراستك لتقسيم المنتجات، استعن بالرسم موضحاً تقسيم السلع والخدمات؟",
-        exp: "<img src='1797187756955.jpg alt='تقسيم السلع والخدمات' style='width: 100%; max-width: 650px; border-radius: 12px; display: block; margin: 12px auto;'>"
+        exp: "<img src='1797187756955.jpg' alt='تقسيم السلع والخدمات' style='width: 100%; max-width: 650px; border-radius: 12px; display: block; margin: 12px auto;'>"
     },
     
     {
